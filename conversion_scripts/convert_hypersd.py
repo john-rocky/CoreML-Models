@@ -119,7 +119,7 @@ def quantize_chunks(output_dir, prefix):
 
 
 def main():
-    output_dir = os.path.expanduser("~/Downloads/CoreML-Models/conversion_scripts/hypersd_apple")
+    output_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "hypersd_apple")
     merged_dir = merge_lora()
     convert(merged_dir, output_dir)
 

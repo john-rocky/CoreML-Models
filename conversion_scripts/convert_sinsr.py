@@ -291,7 +291,7 @@ def verify_pytorch(model, autoencoder, diffusion, constants):
 
 
 def main():
-    output_dir = os.path.expanduser("~/Downloads/CoreML-Models/conversion_scripts")
+    output_dir = os.path.dirname(os.path.abspath(__file__))
     os.makedirs(output_dir, exist_ok=True)
 
     model, autoencoder, diffusion, configs = load_models()

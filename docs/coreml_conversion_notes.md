@@ -107,11 +107,7 @@ python conversion_scripts/quantize_mlpackage.py --mode linear ...
 python conversion_scripts/quantize_mlpackage.py --nbits 4 ...
 ```
 
-**Why the app-size win matters:** Cutout's first-run download was
-111 + 42 = 153 MB (MatAnyone + RMBG). After palettizing MatAnyone to
-INT8 it drops to ~70 MB total — App Review is less likely to flag the
-download-on-first-use flow and users on cellular can actually get
-through it.
+**Why the app-size win matters:** an app that downloads MatAnyone and RMBG on first use fetches 111 + 42 = 153 MB. With MatAnyone palettized to INT8 the total is ~70 MB, which users on cellular can get through.
 
 **Verify parity before shipping.** Load both the FP16 and INT8 variants
 in the same test harness, feed 5-10 representative inputs, compute

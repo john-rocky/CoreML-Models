@@ -44,7 +44,7 @@ def _patched_int(context, node):
 
 _ct_ops._TORCH_OPS_REGISTRY.register_func(_patched_int, torch_alias=["int"], override=True)
 
-OUTPUT_DIR = os.path.expanduser("~/Downloads/CoreML-Models/conversion_scripts")
+OUTPUT_DIR = os.path.dirname(os.path.abspath(__file__))
 MAX_PHONEMES = 256       # Predictor input length (incl. BOS/EOS pad)
 # Decoder bucket sizes (in predictor frames). Pick smallest bucket >= total
 # frames at runtime, pad with zeros, then trim audio to actual length.

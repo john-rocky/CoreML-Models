@@ -4,7 +4,7 @@ import CoreML
 import Accelerate
 
 /// Image preprocessing for SAM models.
-/// Vendored verbatim from SAMKit (~/Downloads/samkit/runtime/apple/Sources/SAMKit/).
+/// Vendored verbatim from SAMKit (runtime/apple/Sources/SAMKit/).
 final class Preprocessor {
 
     private let modelSize: Int

@@ -22,7 +22,7 @@ End-to-end alpha matte parity vs the official PyTorch reference: **MAE < 2e-4, c
 
 ## Setup
 
-1. Build the mlpackages from [`conversion_scripts/convert_matanyone.py`](../../conversion_scripts/convert_matanyone.py) (release builds will be uploaded later)
+1. Build the mlpackages from [`conversion_scripts/convert_matanyone.py`](../../conversion_scripts/convert_matanyone.py)
 2. Drop the 5 `.mlpackage` directories into the Xcode project
 3. Build and run on a physical device (iOS 17+)
 

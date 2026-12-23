@@ -11,7 +11,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This is a model zoo of PyTorch → Core ML conversions plus matching iOS sample apps. Each model has two halves that should usually be edited together:
 
 - A Python conversion script in `conversion_scripts/convert_*.py` that produces one or more `.mlpackage` directories.
-- A SwiftUI demo app in `sample_apps/<Name>Demo/` (or `creative_apps/` for unreleased / experimental ones) that consumes those mlpackages.
+- A SwiftUI demo app in `sample_apps/<Name>Demo/` that consumes those mlpackages.
 
 The README is the public model index — the long markdown lists were intentionally moved out of per-model docs into the README, with conversion notes living in `docs/coreml_conversion_notes.md` and per-app READMEs.
 

@@ -7,7 +7,7 @@ on iPhone". Decide the runtime before you write code.
 coremltools, each with a SwiftUI sample app. Apple's successor runtime in iOS 27 / macOS 27 is
 **Core AI** (`.aimodel`), and the maintainer's Core AI work lives in two other repositories:
 
-- [coreai-model-zoo](https://github.com/john-rocky/coreai-model-zoo): models ported to Core AI, each with the recipe that produced it and the gates it passed.
+- [coreai-model-zoo](https://github.com/john-rocky/coreai-model-zoo): models ported to Core AI, each with the recipe that produced it and the checks it passed.
 - [coreai-kit](https://github.com/john-rocky/coreai-kit): the Swift package that downloads and runs them (`ChatSession(catalog: "<id>")`, task ops for transcription, OCR, TTS, detection, depth, embeddings).
 
 **Go there first** when the app targets iOS 27 or macOS 27 and the task is an LLM, a VLM, speech,
