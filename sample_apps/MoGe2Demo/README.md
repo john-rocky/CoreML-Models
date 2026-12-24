@@ -10,14 +10,16 @@ This demo uses the **MoGe-2 ViT-B + normal** variant (104 M parameters) at a fix
 
 ## Models
 
+Our converted MoGe-2 files are not public at the moment: on December 11, 2026 the authors of [MoGe-2](https://huggingface.co/Ruicheng/moge-2-vits-normal) changed the license of their weights to CC BY-NC-SA 4.0 (non-commercial use only).
+
 | Module | Inputs | Outputs |
 |---|---|---|
 | `MoGe2_ViTB_Normal_504` | image [1, 3, 504, 504] in [0, 1] | points [1, 504, 504, 3], depth [1, 504, 504], normal [1, 504, 504, 3], mask [1, 504, 504], metric_scale [1] |
 
 ## Setup
 
-1. Download [MoGe2_ViTB_Normal_504.mlpackage.zip](https://github.com/john-rocky/CoreML-Models/releases/download/moge2-v1/MoGe2_ViTB_Normal_504.mlpackage.zip) (or build from [`conversion_scripts/convert_moge2.py`](../../conversion_scripts/convert_moge2.py))
-2. Unzip and drop `MoGe2_ViTB_Normal_504.mlpackage` into the Xcode project
+1. The app needs `MoGe2_ViTB_Normal_504.mlpackage`, which is not public at the moment
+2. Drop `MoGe2_ViTB_Normal_504.mlpackage` into the Xcode project
 3. Build and run on a physical device (iOS 17+)
 
 ## Conversion Notes
