@@ -1,23 +1,56 @@
 # CoreML-Models
 
-<img width="1280" src="https://user-images.githubusercontent.com/23278992/147420041-fdeb1fbb-7e93-41c6-84d6-80d7c1c45200.jpeg">
+Core ML models for iPhone and Mac apps: detection, segmentation, depth, photo repair, image generation, speech, music. About 100 models and 24 SwiftUI sample apps that show how to use them.
 
-*Maintained by [Daisuke Majima](https://john-rocky.github.io/) — on-device AI for iOS & Android.*
+| Find objects by name | Cut out an object | Depth from one photo | Color an old photo |
+|:---:|:---:|:---:|:---:|
+| <img height="330" alt="A phone finds the things whose names were typed" src="https://github.com/user-attachments/assets/739f9c8c-474f-4b91-be5b-40f4987ca319"> | <img height="330" alt="Objects cut out of photos by a typed name, a tap or a box" src="https://github.com/user-attachments/assets/2a4364ee-a3fc-4e40-a0bb-b3c7c9bfa0f5"> | <img height="330" alt="Depth map of a meerkat" src="https://github.com/user-attachments/assets/a16ded0c-9a54-4c10-a0f1-a121b38c8c05"> | <img height="330" alt="A black-and-white family photo in color" src="https://github.com/user-attachments/assets/ab1a8e3a-7b6c-4150-945b-6f94e4858ed7"> |
+| [YOLOE](#yoloe) | [MobileSAM](#mobilesam) | [Depth Anything 3](#depth-anything-3) | [DDColor](#ddcolor-tiny) |
 
-## Looking for Core AI on iOS 27 or macOS 27?
+## Try them on your iPhone
 
-For a `.aimodel` bundle or a custom local model in a new Swift app, the [Core AI start page](https://john-rocky.github.io/core-ai/) connects the [model zoo](https://github.com/john-rocky/coreai-model-zoo), [CoreAIKit](https://github.com/john-rocky/coreai-kit#quickstart), and downloadable demo apps. It includes the tested environment for each starting point. Coding agents can read the [task index](https://john-rocky.github.io/core-ai/llms.txt).
+**[Models Zoo](https://apps.apple.com/app/id6762083207)** is a free app with about 30 of these models. Download a model in the app, run it on your own photos and recordings, and measure how fast it is on your phone. It needs iOS 18 or later, and its source is in [CoreMLModelsApp](sample_apps/CoreMLModelsApp).
 
-This repository provides Core ML models and sample apps. Use the catalog below for existing Core ML integrations, earlier OS targets, or models available here; `.mlpackage` and `.aimodel` are different formats.
+## Pick a model
 
-# How to use
+| You want to | Model | Model size | License | Sample app |
+|---|---|---:|---|---|
+| Detect objects in live video | [D-FINE](#d-fine) | 14 MB | Apache 2.0 | [DFINEDemo](https://github.com/john-rocky/peaceofcake/tree/main/DFINEDemo) |
+| Detect objects and follow each one | [YOLO26](#yolo26) with [ByteTrack](#bytetrack) | 18 MB | AGPL-3.0 | [YOLO26Demo](sample_apps/YOLO26Demo) |
+| Find objects by a name you type | [YOLOE](#yoloe) | 150 MB | AGPL-3.0. The text encoder is under [Apple's terms](https://github.com/john-rocky/CoreML-Models/releases/tag/yoloe-v1): check them before commercial use | [YOLOEDemo](sample_apps/YOLOEDemo) |
+| Cut out what you tap | [MobileSAM](#mobilesam) | 23 MB | Apache 2.0 | [SamKit](https://github.com/john-rocky/SamKit) |
+| Erase something from a photo | [LaMa](#lama) | 217 MB | Apache 2.0 | [lama-cleaner-iOS](https://github.com/john-rocky/lama-cleaner-iOS) |
+| Get the depth of a photo | [Depth Anything 3 Small](#depth-anything-3) | 44 MB | Apache 2.0 | [CoreMLModelsApp](sample_apps/CoreMLModelsApp) |
+| Color a black-and-white photo | [DDColor](#ddcolor-tiny) | 242 MB | Apache 2.0 | [DDColorDemo](sample_apps/DDColorDemo) |
+| Make a small picture 4× larger | [Real-ESRGAN](#real-esrgan) | 67 MB | BSD 3-Clause | [CoreMLModelsApp](sample_apps/CoreMLModelsApp) |
+| Describe a picture or read its text | [Florence-2](#florence-2-base) | 260 MB | MIT | [Florence2Demo](sample_apps/Florence2Demo) |
+| Read text aloud | [Kokoro](#kokoro-82m) | 800 MB | Apache 2.0 | [KokoroDemo](sample_apps/KokoroDemo) |
+| Split a song into vocals, drums, bass and the rest | [HTDemucs](#htdemucs) | 80 MB | MIT | [DemucsDemo](sample_apps/DemucsDemo) |
+| Turn a recording into MIDI notes | [Basic Pitch](#basic-pitch) | 0.3 MB | Apache 2.0 | [BasicPitchDemo](sample_apps/BasicPitchDemo) |
+| Chat with a language model | [CoreML-LLM](https://github.com/john-rocky/CoreML-LLM) | from 0.8 GB | per model | [CoreMLLLMChat](https://github.com/john-rocky/CoreML-LLM/tree/main/Examples/CoreMLLLMChat) |
 
-Take a look this model zoo, and if you found the CoreML model you want,
-download the model from google drive link and bundle it in your project.
-Or if the model have sample project link, try it and see how to use the model in the project.
-You are free to do or not.
+This is a selection from the [full list](#section-link). Some models in the list are for non-commercial use only. Check the License column before you ship, and where it is missing or empty, check the original project.
 
-**If you like this repository, please give me a star so I can do my best.**
+To run Gemma 4 E2B on the GPU, see [swift-litert-lm](https://github.com/john-rocky/swift-litert-lm), a Swift package for Google's LiteRT-LM. CoreML-LLM runs it on the Neural Engine, and both also take photos and audio.
+
+## Use a model in your app
+
+1. Download the model, for example [yolo26s](https://github.com/john-rocky/CoreML-Models/releases/download/yolo-models-v1/yolo26s.mlpackage.zip) (18 MB, AGPL-3.0). Unzip it and drag it into your Xcode project. Xcode makes a Swift class with the name of the file.
+2. Run it on a picture, a `CGImage`:
+
+```swift
+import CoreML
+import Vision
+
+let model = try VNCoreMLModel(for: yolo26s(configuration: MLModelConfiguration()).model)
+let request = VNCoreMLRequest(model: model)
+request.imageCropAndScaleOption = .scaleFill
+try VNImageRequestHandler(cgImage: picture).perform([request])
+```
+
+3. Read `request.results`. This model gives one `VNCoreMLFeatureValueObservation` with 300 rows of six numbers: the box, the score and the class. [Detector.swift](sample_apps/YOLO26Demo/YOLO26Demo/Detector.swift) turns them into boxes on the picture. The sample apps show this step for the other models.
+
+For an app that runs only on iOS 27 or macOS 27, look at the [Core AI start page](https://john-rocky.github.io/core-ai/) too. Core AI is Apple's newer runtime with its own model files, and the models are in [coreai-model-zoo](https://github.com/john-rocky/coreai-model-zoo).
 
 # Projects using these models
 
@@ -26,7 +59,7 @@ You are free to do or not.
 # Section Link
 
 - [**Image Classifier**](#image-classifier)
-  - [Efficientnetb0](#efficientnetb0)
+  - [Efficientnetb0](#efficientnet)
   - [Efficientnetv2](#efficientnetv2)
   - [VisionTransformer](#visiontransformer)
   - [Conformer](#conformer)
@@ -96,7 +129,7 @@ You are free to do or not.
   - [Zero-DCE](#zero-dce)
   - [Retinexformer](#retinexformer)
 
-- [**Image Restoration**](#image-restroration)
+- [**Image Restoration**](#image-restoration)
   - [MPRNet](#mprnet)
   - [MIRNetv2](#mirnetv2)
   
@@ -108,10 +141,11 @@ You are free to do or not.
   - [Anime2Sketch](#anime2sketch)
   - [AnimeGAN2Face_Paint_512_v2](#animegan2face_paint_512_v2)
   - [Photo2Cartoon](#photo2cartoon)
-  - [AnimeGANv2_Hayao](#animeGANv2_hayao)
-  - [AnimeGANv2_Paprika](#animeGANv2_paprika)
-  - [WarpGAN Caricature](#warpgancaricature)
+  - [AnimeGANv2_Hayao](#animeganv2_hayao)
+  - [AnimeGANv2_Paprika](#animeganv2_paprika)
+  - [WarpGAN Caricature](#warpgan-caricature)
   - [UGATIT_selfie2anime](#ugatit_selfie2anime)
+  - [CartoonGAN](#cartoongan)
   - [Fast-Neural-Style-Transfer](#fast-neural-style-transfer)
   - [White_box_Cartoonization](#white_box_cartoonization)
   - [FacialCartoonization](#facialcartoonization)
@@ -180,8 +214,8 @@ You are free to do or not.
   - [Basic Pitch](#basic-pitch)
 
 # How to get the model
-You can get the model converted to CoreML format from the link of Google drive.
-See the section below for how to use it in Xcode.
+Most sections link the download, on GitHub Releases, Hugging Face or Google Drive.
+See [Use a model in your app](#use-a-model-in-your-app) for the steps in Xcode.
 The license for each model conforms to the license for the original project.
 
 # Image Classifier
@@ -262,7 +296,7 @@ CVNets: A library for training computer vision networks
 
 | Google Drive Link | Size | Dataset |Original Project | License |Year|Conversion Script|
 | ------------- | ------------- | ------------- |------------- |------------- |------------- |------------- |
-| [MobileViTv2](https://drive.google.com/file/d/1__aG67p6o5-NIchkHpfFJBszCpIhI0uf/view?usp=share_link) | 18.8 MB | ImageNet | [apple/ml-cvnets](https://github.com/apple/ml-cvnets)  | [apple](https://github.com/apple/ml-cvnets/blob/main/LICENSE)|2022|[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)]([https://colab.research.google.com/drive/1QiTlFsN948Xt2e4WgqUB8DnGgwWwtVZS?usp=sharing](https://colab.research.google.com/drive/1UQwhFpVP_4Q9I6LXPdBSS0VDhIRdUBQA?usp=sharing)) |
+| [MobileViTv2](https://drive.google.com/file/d/1__aG67p6o5-NIchkHpfFJBszCpIhI0uf/view?usp=share_link) | 18.8 MB | ImageNet | [apple/ml-cvnets](https://github.com/apple/ml-cvnets)  | [apple](https://github.com/apple/ml-cvnets/blob/main/LICENSE)|2022|[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1UQwhFpVP_4Q9I6LXPdBSS0VDhIRdUBQA?usp=sharing) |
 
 # Object Detection
 
@@ -272,7 +306,7 @@ CVNets: A library for training computer vision networks
 
 | Download Link | Size | Output | Original Project | License | Note | Sample Project |
 | ------------- | ------------- | ------------- | ------------- |------------- |------------- |------------- |
-|[dfine-n-coco](https://github.com/john-rocky/peaceofcake/releases/download/v0.2.0/dfine_n_coco.mlpackage.zip)|13MB| Confidence(MultiArray (Float32 300 × 80)), Coordinates (MultiArray (Float32 300 × 4)) |[Peterande/D-FINE](https://github.com/Peterande/D-FINE)|[Apache 2.0](https://github.com/Peterande/D-FINE/blob/master/LICENSE)|Input 640×640. Coordinates are normalized cxcywh. No NMS — filter by confidence threshold.| [peaceofcake DFINEDemo](https://github.com/john-rocky/peaceofcake/tree/main/DFINEDemo) |
+|[dfine-n-coco](https://github.com/john-rocky/peaceofcake/releases/download/v0.2.0/dfine_n_coco.mlpackage.zip)|14 MB| Confidence(MultiArray (Float32 300 × 80)), Coordinates (MultiArray (Float32 300 × 4)) |[Peterande/D-FINE](https://github.com/Peterande/D-FINE)|[Apache 2.0](https://github.com/Peterande/D-FINE/blob/master/LICENSE)|Input 640×640. Coordinates are normalized cxcywh. No NMS — filter by confidence threshold.| [peaceofcake DFINEDemo](https://github.com/john-rocky/peaceofcake/tree/main/DFINEDemo) |
 
 ### RF-DETR
 
@@ -280,7 +314,7 @@ CVNets: A library for training computer vision networks
 
 | Download Link | Size | Output | Original Project | License | Note | Sample Project |
 | ------------- | ------------- | ------------- | ------------- |------------- |------------- |------------- |
-|[rfdetr-n-coco](https://github.com/john-rocky/peaceofcake/releases/download/v0.2.0/rfdetr_n_coco.mlpackage.zip)|95MB| Confidence(MultiArray (Float32 300 × 91)), Coordinates (MultiArray (Float32 300 × 4)) |[roboflow/rf-detr](https://github.com/roboflow/rf-detr)|[Apache 2.0](https://github.com/roboflow/rf-detr/blob/main/LICENSE)|Input 384×384. 91 classes (index 0 = background, 1-90 = COCO category IDs). Coordinates are normalized cxcywh. No NMS.| [peaceofcake DFINEDemo](https://github.com/john-rocky/peaceofcake/tree/main/DFINEDemo) |
+|[rfdetr-n-coco](https://github.com/john-rocky/peaceofcake/releases/download/v0.2.0/rfdetr_n_coco.mlpackage.zip)|95MB| Confidence(MultiArray (Float32 300 × 91)), Coordinates (MultiArray (Float32 300 × 4)) |[roboflow/rf-detr](https://github.com/roboflow/rf-detr)|[Apache 2.0](https://github.com/roboflow/rf-detr/blob/develop/LICENSE)|Input 384×384. 91 classes (index 0 = background, 1-90 = COCO category IDs). Coordinates are normalized cxcywh. No NMS.| [peaceofcake DFINEDemo](https://github.com/john-rocky/peaceofcake/tree/main/DFINEDemo) |
 
 ### YOLOv5s
 
@@ -382,12 +416,12 @@ ByteTrack: Multi-Object Tracking by Associating Every Detection Box. Pure-Swift 
 # Segmentation
 
 ### [U2Net](https://drive.google.com/file/d/1cpm-x12Ih7Cqd_kOjfTvtt4ipGS3BpCx/view?usp=sharing)
-<img width="400" src="https://camo.qiitausercontent.com/a8e89c72c0950db66d63415b9010d203aae22617/68747470733a2f2f71696974612d696d6167652d73746f72652e73332e61702d6e6f727468656173742d312e616d617a6f6e6177732e636f6d2f302f3233353235392f36303037393162322d633534332d613537652d303639622d3863663130373932643662392e6a706567"> <img width="400" src="https://camo.qiitausercontent.com/4f502487cd9e9e02d150ad63b33683a1446e7516/68747470733a2f2f71696974612d696d6167652d73746f72652e73332e61702d6e6f727468656173742d312e616d617a6f6e6177732e636f6d2f302f3233353235392f39636532633237612d643134322d663136352d343365662d6532373966646337386333382e706e67">
+<img width="400" src="https://qiita-image-store.s3.ap-northeast-1.amazonaws.com/0/235259/600791b2-c543-a57e-069b-8cf10792d6b9.jpeg"> <img width="400" src="https://qiita-image-store.s3.ap-northeast-1.amazonaws.com/0/235259/9ce2c27a-d142-f165-43ef-e279fdc78c38.png">
 
 | Google Drive Link | Size | Output |Original Project | License |
 | ------------- | ------------- | ------------- | ------------- |------------- |
-| [U2Net](https://drive.google.com/file/d/1cpm-x12Ih7Cqd_kOjfTvtt4ipGS3BpCx/view?usp=sharing) | 175.9 MB | Image(GRAYSCALE 320 × 320)| [xuebinqin/U-2-Net](https://github.com/xuebinqin)  | [Apache](https://github.com/john-rocky/CoreML-Models/blob/master/Apache-LICENSE)|
-| [U2Netp](https://drive.google.com/file/d/1D-quPGy33PzSEC6A7EBNv7mCyuiBlO08/view?usp=sharing) | 4.6 MB | Image(GRAYSCALE 320 × 320) | [xuebinqin/U-2-Net](https://github.com/xuebinqin)  |  [Apache](https://github.com/john-rocky/CoreML-Models/blob/master/Apache-LICENSE)|
+| [U2Net](https://drive.google.com/file/d/1cpm-x12Ih7Cqd_kOjfTvtt4ipGS3BpCx/view?usp=sharing) | 175.9 MB | Image(GRAYSCALE 320 × 320)| [xuebinqin/U-2-Net](https://github.com/xuebinqin/U-2-Net)  | [Apache](https://github.com/xuebinqin/U-2-Net/blob/master/LICENSE)|
+| [U2Netp](https://drive.google.com/file/d/1D-quPGy33PzSEC6A7EBNv7mCyuiBlO08/view?usp=sharing) | 4.6 MB | Image(GRAYSCALE 320 × 320) | [xuebinqin/U-2-Net](https://github.com/xuebinqin/U-2-Net)  |  [Apache](https://github.com/xuebinqin/U-2-Net/blob/master/LICENSE)|
 
 ### [IS-Net](https://drive.google.com/drive/folders/13CkOTBCYc3FjGTU26lmCsRYsOkeHnAMA?usp=sharing)
 <img width="400" src="https://user-images.githubusercontent.com/23278992/179818731-b919c8a2-f5c9-4a80-8666-e3034d1e86f0.jpg"> <img width="400" src="https://user-images.githubusercontent.com/23278992/179818740-38336aec-c9c5-4471-b529-ae45286062b5.JPG">
@@ -557,7 +591,7 @@ See [`sample_apps/MatAnyoneDemo/README.md`](sample_apps/MatAnyoneDemo/README.md)
 
 # Super Resolution
 
-### [Real ESRGAN](https://drive.google.com/file/d/1cpm-x12Ih7Cqd_kOjfTvtt4ipGS3BpCx/view?usp=sharing)
+### Real ESRGAN
 <img width="400" src="https://user-images.githubusercontent.com/23278992/147418147-47f2089f-80ea-4688-ac06-7d9c4b46a08e.png"> <img width="400" src="https://user-images.githubusercontent.com/23278992/147418143-b8f89073-afa1-4c5c-95e9-2ee8a00a94b9.JPG"> 
 
 | Google Drive Link | Size | Output |Original Project | License | year |
@@ -821,7 +855,7 @@ Low Light Enhancement
 
 
 ### [AnimeGAN2Face_Paint_512_v2](https://drive.google.com/file/d/1phSgcAz3LNbk2v2RoSESmr7PFxTAHcxb/view?usp=sharing)
-<img width="400" src="https://camo.qiitausercontent.com/74a02b6e0b80e52c2ae3af798c93eea9aa3e394d/68747470733a2f2f71696974612d696d6167652d73746f72652e73332e61702d6e6f727468656173742d312e616d617a6f6e6177732e636f6d2f302f3233353235392f30313764616563342d333933312d643664662d303339322d6162313039303237313963642e706e67"> <img width="400" src="https://camo.qiitausercontent.com/311349da47136ff9ce61701d09ce59dc663c95bf/68747470733a2f2f71696974612d696d6167652d73746f72652e73332e61702d6e6f727468656173742d312e616d617a6f6e6177732e636f6d2f302f3233353235392f66633337653936332d383533302d333731312d643163662d3335366266646666316665322e706e67">
+<img width="400" src="https://qiita-image-store.s3.ap-northeast-1.amazonaws.com/0/235259/017daec4-3931-d6df-0392-ab10902719cd.png"> <img width="400" src="https://qiita-image-store.s3.ap-northeast-1.amazonaws.com/0/235259/fc37e963-8530-3711-d1cf-356bfdff1fe2.png">
 
 | Google Drive Link | Size | Output | Original Project | Conversion Script |
 | ------------- | ------------- | ------------- | ------------- |  ------------- | 
@@ -931,8 +965,8 @@ White-box facial image cartoonizaiton
 
 [ByteDance-Seed/Depth-Anything-3](https://github.com/ByteDance-Seed/Depth-Anything-3) (ICLR 2026 Oral) — relative monocular depth from a single image. This Core ML port exposes only the monocular depth + confidence subgraph (camera / multi-view / sky / 3DGS branches stripped). First public Core ML conversion of DA3.
 
-<video src="https://github.com/user-attachments/assets/dd914469-909e-4293-8db1-2f21d88b4ad6" width="400"></video>
-<video src="https://github.com/user-attachments/assets/a16ded0c-9a54-4c10-a0f1-a121b38c8c05" width="400"></video>
+<img src="https://github.com/user-attachments/assets/dd914469-909e-4293-8db1-2f21d88b4ad6" width="300">
+<img src="https://github.com/user-attachments/assets/a16ded0c-9a54-4c10-a0f1-a121b38c8c05" width="300">
 
 | Module | Size | Input | Output | Original Project | License | Year | Sample Project | Conversion Script |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -1009,7 +1043,7 @@ See [`sample_apps/HyperSDDemo/README.md`](sample_apps/HyperSDDemo/README.md) for
 
 | Google Drive Link  | Original Model |Original Project | License | Run on mac |Conversion Script |Year|
 | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | 
-| [stable-diffusion-v1-5](https://drive.google.com/file/d/1dqYEdhSPi7y0Dgans-Fk7_ViNviUTUJj/view?usp=share_link) |[runwayml/stable-diffusion-v1-5](https://huggingface.co/runwayml/stable-diffusion-v1-5)|[runwayml/stable-diffusion](https://github.com/runwayml/stable-diffusion)  |[Open RAIL M license](https://huggingface.co/runwayml/stable-diffusion-v1-5)|[godly-devotion/MochiDiffusion](https://github.com/godly-devotion/MochiDiffusion)|[godly-devotion/MochiDiffusion](https://github.com/godly-devotion/MochiDiffusion/wiki/How-to-convert-Stable-Diffusion-models-to-Core-ML#requirements) |2022|
+| [stable-diffusion-v1-5](https://drive.google.com/file/d/1dqYEdhSPi7y0Dgans-Fk7_ViNviUTUJj/view?usp=share_link) |[stable-diffusion-v1-5 (mirror)](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5)|runwayml/stable-diffusion  |[Open RAIL M license](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5)|[godly-devotion/MochiDiffusion](https://github.com/godly-devotion/MochiDiffusion)|[godly-devotion/MochiDiffusion](https://github.com/godly-devotion/MochiDiffusion/wiki/How-to-convert-Stable-Diffusion-models-to-Core-ML#requirements) |2022|
 
 ### [pastel-mix](https://drive.google.com/file/d/1cp3VoF1R-as8_lScWGUoxl-BNVX3d7vb/view?usp=share_link)
 
@@ -1019,7 +1053,7 @@ Pastel Mix - a stylized latent diffusion model.This model is intended to produce
 
 | Google Drive Link  | Original Model | License | Run on mac |Conversion Script |Year|
 | ------------- | ------------- | ------------- |  ------------- | ------------- | ------------- | 
-| [pastelMixStylizedAnime_pastelMixPrunedFP16](https://drive.google.com/file/d/1cp3VoF1R-as8_lScWGUoxl-BNVX3d7vb/view?usp=share_link) |[andite/pastel-mix](https://huggingface.co/andite/pastel-mix)|[Fantasy.ai](https://huggingface.co/andite/pastel-mix)|[godly-devotion/MochiDiffusion](https://github.com/godly-devotion/MochiDiffusion)|[godly-devotion/MochiDiffusion](https://github.com/godly-devotion/MochiDiffusion/wiki/How-to-convert-Stable-Diffusion-models-to-Core-ML#requirements) |2023|
+| [pastelMixStylizedAnime_pastelMixPrunedFP16](https://drive.google.com/file/d/1cp3VoF1R-as8_lScWGUoxl-BNVX3d7vb/view?usp=share_link) |andite/pastel-mix (no longer public)|Fantasy.ai|[godly-devotion/MochiDiffusion](https://github.com/godly-devotion/MochiDiffusion)|[godly-devotion/MochiDiffusion](https://github.com/godly-devotion/MochiDiffusion/wiki/How-to-convert-Stable-Diffusion-models-to-Core-ML#requirements) |2023|
 
 ### [Orange Mix](https://drive.google.com/file/d/1ueU-RuZIsl3b3F7uu_gBa_SfAtGTzTI5/view?usp=share_link)
 
@@ -1044,7 +1078,7 @@ Pastel Mix - a stylized latent diffusion model.This model is intended to produce
 
 | Google Drive Link  | Original Model | License | Run on mac |Conversion Script |Year|
 | ------------- | ------------- | ------------- |  ------------- | ------------- | ------------- | 
-| [anything-v4.5](https://drive.google.com/file/d/1yF55CGy4I3BKom_E70lLkU6N03nSvjDt/view?usp=share_link) |[andite/anything-v4.0](https://huggingface.co/andite/anything-v4.0)|[Fantasy.ai](https://huggingface.co/andite/anything-v4.0)|[godly-devotion/MochiDiffusion](https://github.com/godly-devotion/MochiDiffusion)|[godly-devotion/MochiDiffusion](https://github.com/godly-devotion/MochiDiffusion/wiki/How-to-convert-Stable-Diffusion-models-to-Core-ML#requirements) |2023|
+| [anything-v4.5](https://drive.google.com/file/d/1yF55CGy4I3BKom_E70lLkU6N03nSvjDt/view?usp=share_link) |andite/anything-v4.0 (no longer public)|Fantasy.ai|[godly-devotion/MochiDiffusion](https://github.com/godly-devotion/MochiDiffusion)|[godly-devotion/MochiDiffusion](https://github.com/godly-devotion/MochiDiffusion/wiki/How-to-convert-Stable-Diffusion-models-to-Core-ML#requirements) |2023|
 
 ### [Openjourney](https://drive.google.com/file/d/1KIhSG7pHjgldg7r2mm1Yuwa85BceFLsk/view?usp=share_link)
 
@@ -1086,7 +1120,7 @@ AdaFace — Quality-adaptive face recognition. Outputs 512-dim embedding for fac
 
 | Download Link | Size | Input | Output | Original Project | License | Year | Sample Project | Conversion Script |
 | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| [AdaFace_IR18.mlpackage.zip](https://github.com/john-rocky/CoreML-Models/releases/download/adaface-v1/AdaFace_IR18.mlpackage.zip) | 48 MB | Image (112×112 face) | 512-dim L2-normalized embedding | [mk-minchul/AdaFace](https://github.com/mk-minchul/AdaFace) | [MIT](https://github.com/mk-minchul/AdaFace/blob/master/LICENSE) (code); weights: [follow the WebFace4M dataset license](https://huggingface.co/minchul/cvlface_adaface_ir18_webface4m) | 2022 | [AdaFaceDemo](sample_apps/AdaFaceDemo) | [convert_adaface.py](conversion_scripts/convert_adaface.py) |
+| [AdaFace_IR18.mlpackage.zip](https://github.com/john-rocky/CoreML-Models/releases/download/adaface-v1/AdaFace_IR18.mlpackage.zip) | 48 MB | Image (112×112 face) | 512-dim L2-normalized embedding | [mk-minchul/AdaFace](https://github.com/mk-minchul/AdaFace) | [MIT](https://github.com/mk-minchul/AdaFace/blob/master/LICENSE) (code); weights: [non-commercial research only](https://github.com/mk-minchul/AdaFace/blob/master/LICENSE) | 2022 | [AdaFaceDemo](sample_apps/AdaFaceDemo) | [convert_adaface.py](conversion_scripts/convert_adaface.py) |
 
 # 3D Face Pose Estimation
 
@@ -1141,7 +1175,7 @@ Hybrid Transformer Demucs — separates music into 4 stems: drums, bass, vocals,
 
 Microsoft Florence-2 — a unified vision-language model supporting image captioning, OCR, and object detection from a single model. Converted as 3 CoreML models (INT8): Vision Encoder (DaViT), Text Encoder (BART), and Decoder with autoregressive generation.
 
-<video src="https://github.com/user-attachments/assets/68c094c1-9bbd-44d5-811b-366ca8ef47df" width="400"></video>
+<img src="https://github.com/user-attachments/assets/68c094c1-9bbd-44d5-811b-366ca8ef47df" width="300">
 
 | Download Link | Size | Input | Output | Original Project | License | Year | Sample Project | Conversion Script |
 | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
@@ -1223,7 +1257,7 @@ Google SigLIP — sigmoid-based contrastive image-text model for zero-shot class
 
 | Download Link | Size | Input | Output | Original Project | License | Year | Sample Project | Conversion Script |
 | ------------- | ---- | ----- | ------ | ---------------- | ------- | ---- | -------------- | ----------------- |
-| [Kokoro_Predictor.mlpackage.zip](https://github.com/john-rocky/CoreML-Models/releases/download/kokoro-v1/Kokoro_Predictor.mlpackage.zip) | 75 MB | input_ids [1, T≤256] (int32) + ref_s_style [1, 128] | duration [1, T] + d_for_align [1, 640, T] + t_en [1, 512, T] | [hexgrad/Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | [Apache-2.0](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/LICENSE) | 2025 | [KokoroDemo](sample_apps/KokoroDemo) | [convert_kokoro.py](conversion_scripts/convert_kokoro.py) |
+| [Kokoro_Predictor.mlpackage.zip](https://github.com/john-rocky/CoreML-Models/releases/download/kokoro-v1/Kokoro_Predictor.mlpackage.zip) | 75 MB | input_ids [1, T≤256] (int32) + ref_s_style [1, 128] | duration [1, T] + d_for_align [1, 640, T] + t_en [1, 512, T] | [hexgrad/Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) | [Apache-2.0](https://huggingface.co/hexgrad/Kokoro-82M) | 2025 | [KokoroDemo](sample_apps/KokoroDemo) | [convert_kokoro.py](conversion_scripts/convert_kokoro.py) |
 | [Kokoro_Decoder_128.mlpackage.zip](https://github.com/john-rocky/CoreML-Models/releases/download/kokoro-v1/Kokoro_Decoder_128.mlpackage.zip) | 238 MB | en_aligned [1, 640, 128] + asr_aligned [1, 512, 128] + ref_s [1, 256] | audio [1, 76800] @ 24kHz | | | | | |
 | [Kokoro_Decoder_256.mlpackage.zip](https://github.com/john-rocky/CoreML-Models/releases/download/kokoro-v1/Kokoro_Decoder_256.mlpackage.zip) | 241 MB | en_aligned [1, 640, 256] + asr_aligned [1, 512, 256] + ref_s [1, 256] | audio [1, 153600] @ 24kHz | | | | | |
 | [Kokoro_Decoder_512.mlpackage.zip](https://github.com/john-rocky/CoreML-Models/releases/download/kokoro-v1/Kokoro_Decoder_512.mlpackage.zip) | 246 MB | en_aligned [1, 640, 512] + asr_aligned [1, 512, 512] + ref_s [1, 256] | audio [1, 307200] @ 24kHz | | | | | |
@@ -1252,7 +1286,7 @@ The first open-source iOS implementation: detected notes are shown as a piano ro
 
 | Download Link | Size | Input | Output | Original Project | License | Year | Sample Project |
 | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- | ------------- |
-| [BasicPitch_nmp.mlpackage.zip](https://github.com/john-rocky/CoreML-Models/releases/download/basic-pitch-v1/BasicPitch_nmp.mlpackage.zip) | 272 KB | audio waveform [1, 43844, 1] @ 22050 Hz mono | note [1,172,88] + onset [1,172,88] + contour [1,172,264] | [spotify/basic-pitch](https://github.com/spotify/basic-pitch) | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | 2022 | [BasicPitchDemo](sample_apps/BasicPitchDemo) |
+| [nmp.mlpackage](https://github.com/spotify/basic-pitch/tree/main/basic_pitch/saved_models/icassp_2022/nmp.mlpackage) (a folder in the original project: clone it and copy the folder) | 272 KB | audio waveform [1, 43844, 1] @ 22050 Hz mono | note [1,172,88] + onset [1,172,88] + contour [1,172,264] | [spotify/basic-pitch](https://github.com/spotify/basic-pitch) | [Apache-2.0](https://www.apache.org/licenses/LICENSE-2.0) | 2022 | [BasicPitchDemo](sample_apps/BasicPitchDemo) |
 
 See [`sample_apps/BasicPitchDemo/README.md`](sample_apps/BasicPitchDemo/README.md) for the sliding-window inference, post-processing port, and iOS-specific gotchas.
 
@@ -1283,43 +1317,24 @@ See [`sample_apps/StableAudioDemo/README.md`](sample_apps/StableAudioDemo/README
 
 ## How to use in a xcode project.
 
-### Option 1,implement Vision request.
+### Option 1, run it with Vision
 
-```swift:
+See [Use a model in your app](#use-a-model-in-your-app). When a model returns a picture, read it like this:
 
-import Vision
-lazy var coreMLRequest:VNCoreMLRequest = {
-   let model = try! VNCoreMLModel(for: modelname().model)
-   let request = VNCoreMLRequest(model: model, completionHandler: self.coreMLCompletionHandler)
-   return request
-   }()
-
-let handler = VNImageRequestHandler(ciImage: ciimage,options: [:])
-   DispatchQueue.global(qos: .userInitiated).async {
-   try? handler.perform([coreMLRequest])
+```swift
+if let result = request.results?.first as? VNPixelBufferObservation {
+    let picture = UIImage(ciImage: CIImage(cvPixelBuffer: result.pixelBuffer))
 }
 ```
 
-If the model has Image type output:
+When a model returns its picture as a MultiArray of 1 × 3 × height × width, add [CoreML Helpers](https://github.com/hollance/CoreMLHelpers) and write:
 
 ```swift
-let result = request?.results?.first as! VNPixelBufferObservation
-let uiimage = UIImage(ciImage: CIImage(cvPixelBuffer: result.pixelBuffer))
+let output = request.results?.first as? VNCoreMLFeatureValueObservation
+let result = output?.featureValue.multiArrayValue?.cgImage(min: -1, max: 1, axes: (1, 2, 3))
 ```
 
-Else the model has Multiarray type output:
-
-For visualizing multiArray as image, Mr. Hollance’s “CoreML Helpers” are very convenient.
-[CoreML Helpers](https://github.com/hollance/CoreMLHelpers)
-
-[Converting from MultiArray to Image with CoreML Helpers.](https://medium.com/@rockyshikoku/converting-from-multiarray-to-image-with-coreml-helpers-59fdc34d80d8)
-
-```swift:
-func coreMLCompletionHandler（request：VNRequest？、error：Error？）{
-   let = coreMLRequest.results？.first as！VNCoreMLFeatureValueObservation
-   let multiArray = result.featureValue.multiArrayValue
-   let cgimage = multiArray？.cgImage（min：-1、max：1、channel：nil）
-```
+For 3 × height × width, leave out `axes`. [Converting from MultiArray to Image with CoreML Helpers](https://medium.com/@rockyshikoku/converting-from-multiarray-to-image-with-coreml-helpers-59fdc34d80d8) explains the values.
 
 ### Option 2,Use [CoreGANContainer](https://github.com/john-rocky/CoreGANContainer). You can use models with dragging&dropping into the container project. 
 
@@ -1356,6 +1371,9 @@ NOTICE lists the files that come from other projects or contain code adapted fro
 The converted models are not covered by this license. Each model keeps the license of its original project, which most tables above show in their License column.
 
 # Thanks
+
+<img width="1280" src="https://user-images.githubusercontent.com/23278992/147420041-fdeb1fbb-7e93-41c6-84d6-80d7c1c45200.jpeg">
+
 Cover image was taken from Ghibli free images. 
 
 On YOLOv5 convertion, [dbsystel/yolov5-coreml-tools](https://github.com/dbsystel/yolov5-coreml-tools) give me the super inteligent convert script. 

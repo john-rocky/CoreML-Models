@@ -10,12 +10,12 @@ The first open-source iOS implementation. Loads any audio file, runs the CoreML 
 
 | Model | Size | Input | Output |
 |-------|------|-------|--------|
-| [BasicPitch_nmp.mlpackage.zip](https://github.com/john-rocky/CoreML-Models/releases/download/basic-pitch-v1/BasicPitch_nmp.mlpackage.zip) | 272 KB | audio waveform [1, 43844, 1] @ 22050 Hz mono | note [1, 172, 88] + onset [1, 172, 88] + contour [1, 172, 264] |
+| [nmp.mlpackage](https://github.com/spotify/basic-pitch/tree/main/basic_pitch/saved_models/icassp_2022/nmp.mlpackage) by Spotify | 272 KB | audio waveform [1, 43844, 1] @ 22050 Hz mono | note [1, 172, 88] + onset [1, 172, 88] + contour [1, 172, 264] |
 
 ## Setup
 
-1. Download the `.mlpackage.zip` above
-2. Unzip and drag the `.mlpackage` into the Xcode project
+1. Get the model from the original project. It is a folder, so clone the repository: `git clone --depth 1 https://github.com/spotify/basic-pitch`
+2. Copy `basic-pitch/basic_pitch/saved_models/icassp_2022/nmp.mlpackage` to `BasicPitchDemo/nmp.mlpackage`, beside the Swift files. The Xcode project expects it there
 3. Build and run on a physical device (iOS 17+)
 
 ## Pipeline
